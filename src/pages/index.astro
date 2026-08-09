@@ -1,0 +1,302 @@
+---
+// Homestead — a site for a company that designs and builds in timber.
+//
+// Every user-visible word on this page comes from src/data/homestead.json.
+// That is deliberate: Otava's chat agent edits this repo in plain language,
+// and "change the hero headline" should be one obvious edit to one obvious
+// file rather than a hunt through markup. Structure lives here; copy lives
+// there.
+import site from "../data/homestead.json";
+import "../styles/global.css";
+
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Marquee from "../components/Marquee.astro";
+import Build from "../components/Build.astro";
+import Standards from "../components/Standards.astro";
+import Work from "../components/Work.astro";
+import Quote from "../components/Quote.astro";
+import Enquire from "../components/Enquire.astro";
+import Footer from "../components/Footer.astro";
+
+const { meta } = site;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.name} — {meta.tagline}</title>
+    <meta name="description" content={meta.description} />
+    <meta property="og:title" content={`${meta.name} — ${meta.tagline}`} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#faf7ed" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* The display face carries the hero, so it is worth a head start; without
+        this it only begins loading once the stylesheet has been parsed. */}
+    <link rel="preload" href="/fonts/Fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Karla.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href="#build">{site.nav.skip}</a>
+
+    <Header name={meta.name} tagline={meta.tagline} nav={site.nav} />
+
+    <main>
+      <Hero hero={site.hero} />
+      <Marquee marquee={site.marquee} />
+      <Build build={site.build} />
+      <Standards standards={site.standards} />
+      <Work work={site.work} />
+      <Quote quote={site.quote} />
+      <Enquire
+        enquire={site.enquire}
+        email={meta.email}
+        phone={meta.phone}
+        phoneHref={meta.phoneHref}
+      />
+    </main>
+
+    <Footer meta={meta} footer={site.footer} backToTop={site.footer.backToTop} />
+
+    <script>
+      // All of the motion on this page, added by script rather than baked into
+      // the stylesheet.
+      //
+      // The single most important line in this file is the one that adds
+      // `is-ready`. The reveal styles only hide anything once that class is on
+      // the document, so a visitor with no JavaScript — or a headless browser
+      // that screenshots before hydration — gets the finished page rather than
+      // a blank cream rectangle.
+      const root = document.documentElement;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const hasIO = "IntersectionObserver" in window;
+
+      /** Show everything, now, and stop hiding anything in future. */
+      const revealAll = () => {
+        root.classList.remove("is-ready");
+        root.classList.remove("words-armed");
+        document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-in"));
+      };
+
+      // IntersectionObserver callbacks do not fire in a hidden tab, and a
+      // hidden tab is not an edge case here: preview iframes, dashboard
+      // thumbnail capture and every headless screenshotter start there. Arming
+      // the reveal in that state would leave most of the page at opacity 0
+      // permanently — a complete, correct DOM that photographs as an empty
+      // page. So: only arm while the page is actually being looked at, and
+      // hand everything back the moment it stops being.
+      if (!reduced && hasIO && document.visibilityState === "visible") {
+        // Arm only once a real animation frame has happened.
+        //
+        // This is the load-bearing inversion: DEFAULT TO VISIBLE, and opt into
+        // hiding only after the browser proves it is actually drawing. A
+        // screenshotter reports itself visible but never composites, so it
+        // never fires requestAnimationFrame — and it also turned out not to
+        // fire setTimeout, resize, or IntersectionObserver. Anything that
+        // hides content first and relies on one of those to give it back is
+        // betting on a callback that never comes, and loses: Vermillion's
+        // lower two-thirds photographed as an empty red field.
+        //
+        // In a real browser this lands within one frame, so nothing changes.
+        // Mark what is on screen, THEN switch hiding on — in one frame, in this
+        // order. Never the other way round.
+        //
+        // A screenshotter sets a viewport tall enough to hold the whole page, so
+        // every element is 'on screen' and every element gets marked, and arming
+        // then hides nothing: the capture is the complete page. A real visitor has
+        // a normal viewport, so only the hero is marked and the rest still reveals
+        // on scroll.
+        //
+        // Doing it in the other order, or in two separate frames, is what left
+        // Vermillion's lower two-thirds as an empty red field. Recovering later
+        // does not work either: a screenshotter fires no resize, no
+        // IntersectionObserver, and — measured — not even setTimeout.
+        requestAnimationFrame(() => {
+          for (const el of document.querySelectorAll('.reveal')) {
+            if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-in');
+          }
+          root.classList.add("is-ready");
+        });
+
+        // The hero headline wipes up word by word. It is armed separately from
+        // the scroll reveal and disarmed on a timer, because its hidden state
+        // is a fully clipped word: leave it armed and a screenshot taken in
+        // the first second is a hero with no headline in it. The animation
+        // fills forwards, so removing the class is invisible.
+        root.classList.add("words-armed");
+        window.setTimeout(() => root.classList.remove("words-armed"), 1500);
+
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add("is-in");
+              io.unobserve(entry.target);
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.04 },
+        );
+        document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+        // Anything already on screen at load should simply be there.
+        requestAnimationFrame(() => {
+          document.querySelectorAll(".reveal").forEach((el) => {
+            if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("is-in");
+          });
+        });
+
+        // CAPTURE RESCUE.
+        //
+        // A screenshotter reports itself visible, so the gate above arms — and then
+        // none of the three things that normally reveal content happen: it never
+        // composites (no requestAnimationFrame), it grows its viewport instead of
+        // scrolling (no IntersectionObserver), and that growth arrives without a
+        // resize event. Measured before this existed: Vermillion's lower two-thirds
+        // photographed as an empty red field, and 9 of 12 templates were the same.
+        //
+        // So the rescue depends on none of them. It sweeps on a short bounded
+        // ladder of timers, which is a no-op in a real browser — the pre-fold pass
+        // has already revealed what is on screen, and scrolling is what reveals the
+        // rest — and is the whole page to anything that waits a second before
+        // taking its picture.
+        const sweepIntoView = () => {
+          for (const el of document.querySelectorAll('.reveal')) {
+            if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-in');
+          }
+        };
+        window.addEventListener('resize', sweepIntoView);
+        for (const at of [250, 800, 1600, 2600, 4000]) window.setTimeout(sweepIntoView, at);
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) revealAll();
+        });
+        window.addEventListener("pagehide", revealAll);
+      }
+
+      // ---- header: stuck state, read-progress, scrollspy --------------------
+      const header = document.querySelector("[data-header]");
+      const progress = document.querySelector<HTMLElement>("[data-progress]");
+      const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>(".site-nav__link"));
+      const sections = navLinks
+        .map((link) => document.querySelector(link.getAttribute("href") || ""))
+        .filter((el): el is Element => Boolean(el));
+
+      const onScroll = () => {
+        const y = window.scrollY;
+        header?.classList.toggle("is-stuck", y > 12);
+
+        if (progress) {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          progress.style.setProperty("--progress", String(max > 0 ? Math.min(1, y / max) : 0));
+        }
+
+        // Scrollspy. The mark is the section whose top has most recently
+        // passed under the header.
+        let current = -1;
+        sections.forEach((section, i) => {
+          if (section.getBoundingClientRect().top <= 140) current = i;
+        });
+        navLinks.forEach((link, i) => link.classList.toggle("is-current", i === current));
+      };
+
+      let ticking = false;
+      const requestScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          onScroll();
+          parallax();
+          ticking = false;
+        });
+      };
+
+      // ---- hero parallax ----------------------------------------------------
+      // Each layer of the drawn valley carries a depth. Far hills lag behind
+      // the scroll, the near field runs ahead of it. Transform only, on
+      // decorative wrappers — with this switched off the composition is simply
+      // still, which is how it was drawn.
+      const layers = Array.from(document.querySelectorAll<HTMLElement>(".hero__layer"));
+      const hero = document.querySelector<HTMLElement>(".hero");
+
+      const parallax = () => {
+        if (reduced || !hero || !layers.length) return;
+        const y = window.scrollY;
+        if (y > hero.offsetHeight + 200) return; // off screen: stop paying for it
+        for (const layer of layers) {
+          const depth = Number(layer.dataset.depth || 0);
+          layer.style.transform = `translate3d(0, ${(y * depth).toFixed(2)}px, 0)`;
+        }
+      };
+
+      window.addEventListener("scroll", requestScroll, { passive: true });
+      window.addEventListener("resize", requestScroll, { passive: true });
+      onScroll();
+      parallax();
+
+      // ---- mobile menu ------------------------------------------------------
+      const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+      const menuLabel = document.querySelector<HTMLElement>("[data-menu-label]");
+
+      const setMenu = (open: boolean) => {
+        header?.classList.toggle("is-open", open);
+        toggle?.setAttribute("aria-expanded", String(open));
+        if (menuLabel) {
+          menuLabel.textContent = open
+            ? menuLabel.dataset.close || "Close"
+            : menuLabel.dataset.open || "Menu";
+        }
+      };
+
+      toggle?.addEventListener("click", () => setMenu(!header?.classList.contains("is-open")));
+      document.querySelectorAll("[data-drawer-link]").forEach((link) => {
+        link.addEventListener("click", () => setMenu(false));
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && header?.classList.contains("is-open")) {
+          setMenu(false);
+          toggle?.focus();
+        }
+      });
+      // A drawer left open when the layout grows back to desktop is a panel
+      // stuck across the top of the page.
+      window.matchMedia("(min-width: 901px)").addEventListener("change", (event) => {
+        if (event.matches) setMenu(false);
+      });
+
+      // ---- counters ---------------------------------------------------------
+      // The final value is already rendered in the HTML. This overwrites it for
+      // a second and puts it back — never the other way round, so a browser
+      // that never runs this still shows the right number.
+      const counters = document.querySelectorAll<HTMLElement>("[data-count]");
+      if (!reduced && hasIO && counters.length) {
+        const countIO = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              countIO.unobserve(el);
+              const slot = el.querySelector("[data-count-value]");
+              const target = Number(el.dataset.count || 0);
+              if (!slot || !target) continue;
+
+              const settled = slot.textContent ?? String(target);
+              const started = performance.now();
+              const run = (now: number) => {
+                const t = Math.min(1, (now - started) / 1300);
+                const eased = 1 - Math.pow(1 - t, 3);
+                slot.textContent = t < 1 ? String(Math.round(target * eased)) : settled;
+                if (t < 1) requestAnimationFrame(run);
+              };
+              requestAnimationFrame(run);
+            }
+          },
+          { threshold: 0.5 },
+        );
+        counters.forEach((el) => countIO.observe(el));
+      }
+    </script>
+  </body>
+</html>

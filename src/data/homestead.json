@@ -1,0 +1,250 @@
+{
+  "meta": {
+    "name": "Alder & Ash",
+    "tagline": "Timber buildings, Herefordshire",
+    "description": "Alder & Ash design and build cabins, extensions and country homes in timber, from a workshop in the Welsh Marches. Twelve buildings a year, drawn and framed by the same eight people.",
+    "email": "hello@alderandash.example",
+    "phone": "01432 555 0119",
+    "phoneHref": "tel:+4414325550119",
+    "location": "Bridge Sollers, Herefordshire"
+  },
+
+  "nav": {
+    "links": [
+      { "label": "What we build", "href": "#build" },
+      { "label": "How we work", "href": "#standards" },
+      { "label": "Recent work", "href": "#work" },
+      { "label": "Enquire", "href": "#enquire" }
+    ],
+    "cta": { "label": "Start an enquiry", "href": "#enquire" },
+    "menuOpen": "Menu",
+    "menuClose": "Close",
+    "skip": "Skip to content"
+  },
+
+  "hero": {
+    "eyebrow": "Cabins, extensions and country homes — Herefordshire and the Welsh Marches",
+    "title": "We build in timber, slowly, for people who mean to stay.",
+    "lead": "Twelve buildings a year, drawn and framed by the same eight people. No subcontracted carcassing, no value engineering in month nine, and a price we work out before you have paid us anything.",
+    "primaryCta": { "label": "Start an enquiry", "href": "#enquire" },
+    "secondaryCta": { "label": "See recent work", "href": "#work" },
+    "scrollCue": "Scroll",
+    "sceneCaption": "Bramble Hut, Golden Valley — larch on screw piles, 26 m²",
+    "facts": [
+      "Established 2009",
+      "Eight people, one workshop",
+      "Booking from next spring"
+    ]
+  },
+
+  "marquee": {
+    "label": "What it is made of",
+    "items": [
+      "Douglas fir frames",
+      "Larch, left to silver",
+      "Welsh slate",
+      "Wood-fibre insulation",
+      "Lime and clay plaster",
+      "Sheep's wool",
+      "Handmade ironmongery",
+      "Cedar shingles",
+      "Ash floors, oiled",
+      "Air-source heat"
+    ]
+  },
+
+  "build": {
+    "eyebrow": "What we build",
+    "title": "Three shapes, endlessly varied.",
+    "intro": "Almost everything that leaves the workshop is one of these three. The plan changes with the site, the family and the budget. The frame, the detailing and the standard of finish do not.",
+    "items": [
+      {
+        "tag": "One",
+        "name": "Cabins and huts",
+        "span": "14–40 m² · from £64,000",
+        "body": "A single warm room with a good window and somewhere to put the kettle. We build them as studios, guest rooms, treatment rooms and holiday lets — craned in whole where the lane allows, framed on site where it doesn't.",
+        "points": [
+          "Insulated timber frame on screw piles",
+          "Ground to kettle in 14–20 weeks",
+          "Usually permitted development"
+        ],
+        "drawing": "cabin"
+      },
+      {
+        "tag": "Two",
+        "name": "Extensions and re-workings",
+        "span": "20–90 m² · from £145,000",
+        "body": "The commonest letter we get describes a cold back kitchen facing the wrong way. We take the back off the house, put the light where it should have been, and make the join look like it was always meant to be there.",
+        "points": [
+          "Structural work and heritage detailing",
+          "Planning and building control handled",
+          "You stay in the house wherever we can"
+        ],
+        "drawing": "extension"
+      },
+      {
+        "tag": "Three",
+        "name": "Country homes",
+        "span": "120–320 m² · from £520,000",
+        "body": "Whole houses, usually on land a family already owns: a paddock corner, a barn footprint, forty years of nettles and a certificate of lawful use. Two years from the first walk to the keys.",
+        "points": [
+          "Site appraisal and feasibility",
+          "Fabric-first, passive-leaning design",
+          "One contract, one team, one number"
+        ],
+        "drawing": "house"
+      }
+    ]
+  },
+
+  "standards": {
+    "eyebrow": "How we work",
+    "title": "Six steps, and we do not skip them.",
+    "intro": "Most of what goes wrong on a building goes wrong before anyone lifts a tool. So we spend an unfashionable amount of time at the start, and we tell you what each stage costs before it begins.",
+    "steps": [
+      {
+        "name": "The first walk",
+        "body": "We come and spend a morning on the site with you: where the wind comes from, where the sun lands in February, which trees are staying. You get our honest read, including whether you should build at all.",
+        "meta": "Half a day · free, anywhere in the Marches"
+      },
+      {
+        "name": "Feasibility",
+        "body": "A short document with two or three ways the building could go, an outline of what the planners will think, and a cost range we are willing to be held to. Roughly a third of these end in us saying no.",
+        "meta": "Three weeks · £1,800"
+      },
+      {
+        "name": "Design",
+        "body": "Drawings, a physical model at 1:50, and samples of every material you will touch. We meet four times. Nothing goes to planning until you have stood in the room with tape on the floor.",
+        "meta": "8–14 weeks · 6% of build cost"
+      },
+      {
+        "name": "Permission",
+        "body": "We write the application, argue it, and answer the parish. Ninety-one of our last hundred went through first time; the nine that didn't went through on appeal or amendment, and we absorbed the fee.",
+        "meta": "8–13 weeks · fees at cost"
+      },
+      {
+        "name": "Frame and fit",
+        "body": "Cut in the workshop, raised on site by the people who cut it. You get a photograph every Friday and a call every other Monday, whether or not there is anything to report.",
+        "meta": "16–40 weeks on site"
+      },
+      {
+        "name": "Handover, and the ten-year check",
+        "body": "A folder with every drawing, every product and every guarantee. Then we come back at one year, five years and ten to look at the joints, adjust the doors and put right anything the building has decided to do.",
+        "meta": "Included, for a decade"
+      }
+    ],
+    "figures": [
+      { "value": 186, "suffix": "", "label": "buildings finished since 2009" },
+      { "value": 91, "suffix": "%", "label": "of applications approved first time" },
+      { "value": 10, "suffix": " yr", "label": "structural warranty on every frame" }
+    ]
+  },
+
+  "work": {
+    "eyebrow": "Recent work",
+    "title": "Eighteen months of building.",
+    "intro": "Six of the last twenty-two. Every one of these owners has agreed to take a phone call from you, which is the only reference we think is worth anything.",
+    "hint": "Hover a project for the detail",
+    "items": [
+      {
+        "title": "Bramble Hut",
+        "place": "Golden Valley, Herefordshire",
+        "year": "2025",
+        "type": "Cabin",
+        "drawing": "cabin",
+        "caption": "Twenty-six square metres of larch on screw piles, craned over a hedge in one piece on a Tuesday morning. Ten weeks from ground to kettle."
+      },
+      {
+        "title": "The Long Kitchen",
+        "place": "Weobley",
+        "year": "2025",
+        "type": "Extension",
+        "drawing": "extension",
+        "caption": "A cold north-facing scullery replaced by thirty-four square metres of oak-framed kitchen, with a rooflight the whole length of the room."
+      },
+      {
+        "title": "Pitch House",
+        "place": "Clun Valley, Shropshire",
+        "year": "2024",
+        "type": "Country home",
+        "drawing": "house",
+        "caption": "Two hundred and twelve square metres on the footprint of a collapsed Dutch barn. Wood-fibre throughout, air-source heat, and a chimney that actually draws."
+      },
+      {
+        "title": "Sallow Studio",
+        "place": "Hay-on-Wye",
+        "year": "2024",
+        "type": "Cabin",
+        "drawing": "cabin",
+        "caption": "A painter's studio at the top of a steep garden. North light, a small burner, and a floor that does not mind turpentine."
+      },
+      {
+        "title": "Nether Field",
+        "place": "Presteigne, Powys",
+        "year": "2024",
+        "type": "Country home",
+        "drawing": "house",
+        "caption": "Three linked volumes stepping down the slope, so the house never shows more than one storey to the lane it sits above."
+      },
+      {
+        "title": "The Bothy",
+        "place": "Black Mountains",
+        "year": "2023",
+        "type": "Cabin",
+        "drawing": "cabin",
+        "caption": "Two rooms and a porch at three hundred and eighty metres, built to be shut for the winter and opened in March with nothing to put right."
+      }
+    ]
+  },
+
+  "quote": {
+    "text": "They were the only people who told us what the thing would actually cost before we had paid them a penny. Two years on, the number on the final invoice is the number from the first letter.",
+    "name": "Marianne Weld",
+    "role": "Pitch House, Clun Valley"
+  },
+
+  "enquire": {
+    "eyebrow": "Enquire",
+    "title": "Tell us about the site.",
+    "body": "We take twelve buildings a year and we book about nine months ahead. The more you can tell us now, the more useful the first reply will be — and if we are not the right people for it, we will say so and name two who might be.",
+    "fields": {
+      "name": { "label": "Your name", "placeholder": "Marianne Weld" },
+      "email": { "label": "Email", "placeholder": "you@example.com" },
+      "place": { "label": "Where is the site?", "placeholder": "Village or nearest town" },
+      "type": { "label": "What are you thinking of?" },
+      "budget": { "label": "Budget you have in mind" },
+      "message": {
+        "label": "Anything else",
+        "placeholder": "The plot, the house, who is going to live in it, and when you would like to be in."
+      }
+    },
+    "typeOptions": ["A cabin or hut", "An extension or re-working", "A whole house", "Not sure yet"],
+    "budgetOptions": ["Under £100,000", "£100,000 – £250,000", "£250,000 – £500,000", "Over £500,000", "Rather discuss it"],
+    "button": "Send enquiry",
+    "consent": "This opens your email app with the details filled in. We reply from a person's address, keep what you send to ourselves, and never add anyone to a list.",
+    "asideTitle": "What happens next",
+    "asideSteps": [
+      "We read it the same week and reply within three working days.",
+      "If it looks like a fit we book a call — half an hour, no drawings.",
+      "Then we come and walk the site. That part is free, wherever you are in the Marches."
+    ],
+    "callNote": "Would rather talk? The workshop answers Monday to Thursday, 8am to 5pm."
+  },
+
+  "footer": {
+    "blurb": "A workshop of eight on the Wye, drawing and building in timber since 2009.",
+    "columns": [
+      {
+        "title": "Visit",
+        "items": ["The Old Sawmill, Bridge Sollers", "Herefordshire HR4 7JN", "Weekdays 8am – 5pm, by arrangement"]
+      },
+      {
+        "title": "Elsewhere",
+        "items": ["Instagram — @alderandash", "Journal — a letter every season", "Open workshop — first Saturday in June"]
+      }
+    ],
+    "backToTop": "Back to the top",
+    "legal": "Alder & Ash Timber Buildings Ltd. Registered in England, 07742118. VAT 142 8837 09.",
+    "credit": "Every building on this page was drawn, framed and finished by the same eight people."
+  }
+}

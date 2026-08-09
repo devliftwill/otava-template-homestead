@@ -1,0 +1,171 @@
+---
+interface Props {
+  meta: { name: string; email: string; phone: string; phoneHref: string; location: string };
+  footer: {
+    blurb: string;
+    columns: { title: string; items: string[] }[];
+    legal: string;
+    credit: string;
+  };
+  backToTop: string;
+}
+const { meta, footer, backToTop } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="site-footer__field" aria-hidden="true">
+    <span class="grain"></span>
+  </div>
+
+  <div class="wrap site-footer__inner">
+    <div class="site-footer__brand">
+      <p class="site-footer__name">{meta.name}</p>
+      <p class="site-footer__blurb">{footer.blurb}</p>
+      <p class="site-footer__contact">
+        <a class="link" href={`mailto:${meta.email}`}>{meta.email}</a>
+        <a class="link" href={meta.phoneHref}>{meta.phone}</a>
+      </p>
+    </div>
+
+    <div class="site-footer__cols">
+      {footer.columns.map((column) => (
+        <div class="site-footer__col">
+          <h3 class="label site-footer__coltitle">{column.title}</h3>
+          <ul>
+            {column.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="wrap site-footer__base">
+    <p class="site-footer__legal">{footer.legal}</p>
+    <p class="site-footer__legal">© {year} {meta.name}. {footer.credit}</p>
+    <a class="site-footer__top label" href="#top">
+      {backToTop}
+      <svg viewBox="0 0 10 20" aria-hidden="true" focusable="false"><path d="M5 19V2m0 0L1.4 6M5 2l3.6 4" /></svg>
+    </a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    background: var(--bark);
+    color: var(--on-dark);
+    padding-top: clamp(56px, 7vw, 96px);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .site-footer__field {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(70% 60% at 12% 0%, #4a352c 0%, transparent 62%),
+      radial-gradient(60% 70% at 92% 100%, #2f211c 0%, transparent 60%),
+      linear-gradient(160deg, #402d26 0%, #3c2a24 60%, #34241f 100%);
+  }
+  .site-footer .grain {
+    opacity: 0.2;
+  }
+
+  .site-footer__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: start;
+    padding-bottom: clamp(44px, 6vw, 78px);
+  }
+
+  .site-footer__name {
+    font-family: var(--display);
+    font-weight: 300;
+    font-size: clamp(38px, 5.4vw, 72px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  .site-footer__blurb {
+    margin-top: 18px;
+    max-width: 34ch;
+    color: var(--on-dark-2);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .site-footer__contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    margin-top: 26px;
+    font-size: var(--t-small);
+  }
+
+  .site-footer__cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(24px, 4vw, 56px);
+  }
+  .site-footer__coltitle {
+    color: var(--on-dark-2);
+    font-family: var(--sans);
+  }
+  .site-footer__col ul {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .site-footer__col li {
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--on-dark-2);
+  }
+
+  .site-footer__base {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 28px;
+    flex-wrap: wrap;
+    padding-block: 22px 26px;
+    border-top: 1px solid color-mix(in srgb, var(--on-dark) 18%, transparent);
+  }
+  .site-footer__legal {
+    font-size: 13px;
+    color: var(--on-dark-2);
+  }
+  .site-footer__top {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-inline-start: auto;
+    text-decoration: none;
+    color: var(--on-dark);
+  }
+  .site-footer__top svg {
+    width: 9px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.4s var(--ease);
+  }
+  .site-footer__top:hover svg {
+    transform: translateY(-4px);
+  }
+
+  @media (max-width: 860px) {
+    .site-footer__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 480px) {
+    .site-footer__cols {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,295 @@
+---
+interface Props {
+  name: string;
+  tagline: string;
+  nav: {
+    links: { label: string; href: string }[];
+    cta: { label: string; href: string };
+    menuOpen: string;
+    menuClose: string;
+  };
+}
+const { name, tagline, nav } = Astro.props;
+---
+
+<header class="site-header" data-header>
+  <div class="wrap site-header__inner">
+    <a class="brand" href="#top">
+      {/* The mark is the gable end of a building: two rafters and a floor. */}
+      <svg class="brand__mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+        <path d="M3 13.5 14 4.5l11 9" />
+        <path d="M6.5 12.4V23h15V12.4" />
+        <path d="M4 23h20" />
+      </svg>
+      <span class="brand__text">
+        <span class="brand__name">{name}</span>
+        <span class="brand__tag">{tagline}</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <ul class="site-nav__list">
+        {nav.links.map((link) => (
+          <li>
+            <a class="site-nav__link" href={link.href}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <a class="btn site-header__cta" href={nav.cta.href}>{nav.cta.label}</a>
+
+    {/*
+      The drawer below is hidden with visibility + a collapsed grid row, never
+      with opacity. Otava's preview environment runs a guard that forces
+      opacity:0 elements visible to stop reveal animations photographing
+      blank — a menu hidden that way gets force-opened and covers the page.
+      Collapsing the row keeps it out of the tab order and out of the guard's
+      way, and still animates.
+    */}
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-drawer" data-menu-toggle>
+      <span class="menu-toggle__label" data-menu-label data-open={nav.menuOpen} data-close={nav.menuClose}>{nav.menuOpen}</span>
+      <span class="menu-toggle__bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+
+  <div class="drawer" id="site-drawer" data-drawer>
+    <div class="drawer__inner">
+      <ul class="wrap drawer__list">
+        {nav.links.map((link, i) => (
+          <li style={`--i:${i}`}>
+            <a href={link.href} data-drawer-link>{link.label}</a>
+          </li>
+        ))}
+        <li style={`--i:${nav.links.length}`}>
+          <a href={nav.cta.href} class="drawer__cta" data-drawer-link>{nav.cta.label}</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  {/* Fills left to right as you read. With no JS it is simply a hairline at
+      zero width, which looks like the rule it already is. */}
+  <span class="site-header__progress" data-progress aria-hidden="true"></span>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--cream) 88%, transparent);
+    backdrop-filter: blur(14px) saturate(1.1);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease);
+  }
+  .site-header.is-stuck {
+    border-bottom-color: var(--rule);
+    background: color-mix(in srgb, var(--cream) 94%, transparent);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: var(--header-h);
+    padding-block: 10px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--ink);
+    margin-inline-end: auto;
+  }
+  .brand__mark {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    fill: none;
+    stroke: var(--forest);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.5s var(--ease);
+  }
+  .brand:hover .brand__mark {
+    transform: translateY(-2px);
+  }
+  .brand__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .brand__name {
+    font-family: var(--display);
+    font-size: 21px;
+    letter-spacing: -0.02em;
+  }
+  .brand__tag {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .site-nav__list {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2vw, 30px);
+  }
+  .site-nav__link {
+    position: relative;
+    font-size: var(--t-small);
+    text-decoration: none;
+    color: var(--ink-2);
+    padding-block: 4px;
+    transition: color 0.25s var(--ease);
+  }
+  .site-nav__link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--forest);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.4s var(--ease);
+  }
+  .site-nav__link:hover,
+  .site-nav__link.is-current {
+    color: var(--ink);
+  }
+  .site-nav__link:hover::after,
+  .site-nav__link.is-current::after {
+    transform: none;
+  }
+
+  .site-header__cta {
+    padding: 11px 20px;
+    font-size: 14px;
+  }
+
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 9px 16px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .menu-toggle__bars {
+    display: grid;
+    gap: 4px;
+    width: 16px;
+  }
+  .menu-toggle__bars i {
+    display: block;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.35s var(--ease);
+  }
+  .site-header.is-open .menu-toggle__bars i:first-child {
+    transform: translateY(2.75px) rotate(15deg);
+  }
+  .site-header.is-open .menu-toggle__bars i:last-child {
+    transform: translateY(-2.75px) rotate(-15deg);
+  }
+
+  /* The accordion. grid-template-rows 0fr → 1fr animates a panel of unknown
+     height without measuring it, and visibility keeps the links out of the
+     tab order while it is shut. */
+  .drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    border-top: 1px solid transparent;
+    transition:
+      grid-template-rows 0.45s var(--ease),
+      visibility 0s linear 0.45s,
+      border-color 0.3s var(--ease);
+  }
+  .site-header.is-open .drawer {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    border-top-color: var(--rule);
+    transition:
+      grid-template-rows 0.45s var(--ease),
+      visibility 0s,
+      border-color 0.3s var(--ease);
+  }
+  .drawer__inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .drawer__list {
+    display: flex;
+    flex-direction: column;
+    padding-block: 14px 22px;
+  }
+  .drawer__list li {
+    transform: translateY(-8px);
+    transition: transform 0.4s var(--ease);
+    transition-delay: calc(var(--i) * 45ms);
+  }
+  .site-header.is-open .drawer__list li {
+    transform: none;
+  }
+  .drawer__list a {
+    display: block;
+    padding: 13px 0;
+    font-family: var(--display);
+    font-size: 26px;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .drawer__cta {
+    color: var(--forest);
+    border-bottom: 0 !important;
+  }
+
+  .site-header__progress {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 2px;
+    width: 100%;
+    background: var(--forest);
+    transform: scaleX(var(--progress, 0));
+    transform-origin: 0 50%;
+  }
+
+  @media (max-width: 900px) {
+    .site-nav,
+    .site-header__cta {
+      display: none;
+    }
+    .menu-toggle {
+      display: inline-flex;
+    }
+  }
+  @media (max-width: 420px) {
+    .brand__tag {
+      display: none;
+    }
+    .menu-toggle__label {
+      display: none;
+    }
+    .menu-toggle {
+      padding: 11px 13px;
+    }
+  }
+</style>

@@ -1,0 +1,508 @@
+/* Homestead — a site for a company that designs and builds in timber.
+   ==========================================================================
+   Three decisions carry the whole look, so they live here and nowhere else:
+
+   1. WARM PAPER, NOT WHITE. The page is cream (#faf7ed) and the raised
+      surfaces are a shade warmer still (#fffdf6). There is no pure white and
+      no pure black anywhere on the site; everything is a brown, a green or a
+      cream. That single restriction is most of the "made of wood" feeling.
+   2. ONE DISPLAY SERIF, SET LARGE AND TIGHT. Fraunces at ~67px with a line
+      height of 1.0 and slightly negative tracking. Hierarchy comes from size,
+      not from weight or colour.
+   3. THE IMAGERY IS DRAWN, NOT PHOTOGRAPHED. Layered warm gradients, a grain
+      overlay and inline SVG line drawings of buildings. This template ships
+      with no binary art and nothing to license; a customer swapping in real
+      photography replaces the background of one element per scene.
+
+   Colour and contrast: every colour used for TYPE has been measured against
+   the LOWEST surface it can land on — which on this page is not cream but
+   #f0ead2, the floor of the hero gradient, where three of the ink tokens are
+   used. Measured ratios are noted next to each token.
+
+   --clay is the one colour that is a fill and nothing else: 3.20:1 on cream,
+   so it may draw a dot or a rule but must never carry a letterform. Its type
+   twin is --clay-ink at 6.38:1. --forest, by contrast, is dark enough to be
+   both a plate and type (4.80:1 on cream) and is used as both.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/Fraunces.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Karla";
+  src: url("/fonts/Karla.woff2") format("woff2-variations");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ---- surfaces ---- */
+  --cream: #faf7ed; /* the page */
+  --panel: #fffdf6; /* anything raised off it */
+  --bark: #3c2a24; /* the darkest surface: footer, hero panel */
+  --forest-deep: #33461a; /* the dark green plate */
+  --rule: #e7dfcd;
+  --rule-soft: #f0e9da;
+
+  /* ---- ink ----
+     Measured against the LOWEST surface each one can land on, not just cream.
+     The hero's gradient bottoms out at #f0ead2 and the eyebrow, the lede, the
+     fact list and the scroll cue all sit down there — a token that only
+     clears 4.5:1 on cream fails by the time it reaches the bottom of the
+     hero, which is exactly where two of the three are used.
+
+       --ink    7.47 on cream · 7.87 on panel · 6.64 on #f0ead2
+       --ink-2  6.45 on cream · 6.80 on panel · 5.73 on #f0ead2
+       --ink-3  5.63 on cream · 5.93 on panel · 5.01 on #f0ead2 */
+  --ink: #664a42;
+  --ink-2: #715349; /* secondary sentences */
+  --ink-3: #7a5c51; /* micro-labels, the smallest type */
+  --on-dark: #faf7ed; /* 12.6:1 on --bark */
+  --on-dark-2: #d9cfba; /* 8.8:1 on --bark, 6.7:1 on --forest-deep */
+
+  /* ---- accents ----
+     --forest is dark enough to be BOTH a plate and a type colour: 4.80:1 on
+     cream, 5.05:1 on panel. --clay is not — it is a fill, and --clay-ink
+     (6.38:1 on cream) is the version letterforms may use. */
+  --forest: #57772e;
+  --forest-soft: #dfe6cf; /* ::selection plate — --ink measures 6.24 on it */
+  --clay: #c9762f; /* 3.20 on cream: DOTS AND RULES ONLY, never letterforms */
+  --clay-ink: #8a4a12; /* 6.38 on cream, 6.72 on panel — the type version */
+  --sand: #efe3cb; /* the placeholder under a drawn scene; carries no type */
+
+  /* ---- type ---- */
+  --display: "Fraunces", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --sans: "Karla", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  /* The signature is --t-title: ~67px at desktop, line-height 1.0. Everything
+     else is sized in relation to it. The clamp floors are what stop a 67px
+     heading becoming nine lines on a 320px phone. */
+  --t-hero: clamp(40px, 7.4vw, 88px);
+  --t-title: clamp(32px, 5.2vw, 67px);
+  --t-quote: clamp(25px, 3.3vw, 44px);
+  --t-card: clamp(24px, 2.3vw, 31px);
+  --t-lead: clamp(18px, 1.5vw, 22px);
+  --t-body: 17px;
+  --t-small: 15px;
+  --t-label: 12px;
+
+  --gutter: clamp(20px, 4.4vw, 68px);
+  --section: clamp(72px, 10vw, 152px);
+  --maxw: 1420px;
+  --header-h: 68px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Grain, as a data URI so there is no image request. Used at low opacity
+     over every gradient on the site — without it the gradients read as cheap
+     CSS, with it they read as paper. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* The header is sticky, so an anchor jump must stop short of it or the
+     heading it lands on sits underneath the bar. */
+  scroll-padding-top: calc(var(--header-h) + 18px);
+  background: var(--cream);
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--t-body);
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Belt and braces against a 100vw child or a wide table: nothing on this
+     site may produce a horizontal scrollbar at any width from 320 up. */
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.021em;
+  font-variant-ligatures: common-ligatures;
+}
+
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+figure {
+  margin: 0;
+}
+
+::selection {
+  background: var(--forest-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---- layout -------------------------------------------------------------- */
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.section {
+  padding-block: var(--section);
+}
+.rule {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 0;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--bark);
+  color: var(--on-dark);
+  padding: 12px 18px;
+  font-family: var(--sans);
+  font-size: var(--t-small);
+  text-decoration: none;
+}
+.skip:focus {
+  left: 12px;
+  top: 12px;
+}
+
+/* ---- type roles ---------------------------------------------------------- */
+.label {
+  font-family: var(--sans);
+  font-size: var(--t-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+.label--forest {
+  color: var(--forest);
+}
+.label--light {
+  color: var(--on-dark-2);
+}
+
+.hero-title {
+  font-size: var(--t-hero);
+  letter-spacing: -0.026em;
+}
+.title {
+  font-size: var(--t-title);
+  letter-spacing: -0.022em;
+}
+.card-title {
+  font-size: var(--t-card);
+  letter-spacing: -0.018em;
+}
+.lead {
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 46ch;
+}
+.body {
+  font-size: var(--t-body);
+  line-height: 1.65;
+  color: var(--ink-2);
+  max-width: 62ch;
+}
+.body + .body {
+  margin-top: 1.05em;
+}
+.small {
+  font-size: var(--t-small);
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+/* An em-dash-prefixed eyebrow, used at the top of most sections. */
+/* A grid rather than a flex row so the rule sits on the FIRST line of a
+   wrapping eyebrow. Centred in a flex row it drifts to the middle of a
+   three-line label and reads as a stray dash. */
+.eyebrow {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+.eyebrow::before {
+  content: "";
+  height: 1px;
+  margin-top: 0.62em;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+/* ---- buttons ------------------------------------------------------------- */
+.btn {
+  --btn-bg: var(--forest);
+  --btn-fg: var(--panel);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 26px;
+  border: 1px solid var(--btn-bg);
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--sans);
+  font-size: var(--t-small);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.35s var(--ease), border-color 0.35s var(--ease);
+}
+/* The fill wipes up from the bottom rather than cross-fading — a small thing
+   that makes a flat button feel made rather than styled. */
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bark);
+  transform: translateY(101%);
+  transition: transform 0.42s var(--ease);
+}
+.btn:hover::after,
+.btn:focus-visible::after {
+  transform: none;
+}
+.btn:hover,
+.btn:focus-visible {
+  border-color: var(--bark);
+}
+.btn--ghost {
+  --btn-bg: transparent;
+  --btn-fg: var(--ink);
+  border-color: var(--ink-3);
+}
+.btn--ghost:hover,
+.btn--ghost:focus-visible {
+  color: var(--panel);
+}
+.btn--light {
+  --btn-bg: var(--panel);
+  --btn-fg: var(--ink);
+}
+.btn--light::after {
+  background: var(--forest);
+}
+.btn--light:hover,
+.btn--light:focus-visible {
+  color: var(--panel);
+  border-color: var(--forest);
+}
+
+/* An inline text link that underlines from the left on hover. */
+.link {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.4s var(--ease);
+}
+.link:hover {
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+}
+
+/* ---- grain --------------------------------------------------------------- */
+.grain {
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  opacity: 0.3;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* ---- scroll reveal -------------------------------------------------------
+   THE MOST IMPORTANT RULE IN THIS FILE.
+
+   The hidden state is not in the stylesheet's resting state — it only applies
+   under `.is-ready`, a class JavaScript adds, and only when the page is
+   actually visible. IntersectionObserver callbacks never fire in a hidden
+   tab, and a hidden tab is the normal case here: preview iframes, dashboard
+   thumbnail capture and every headless screenshotter start there. Hide first
+   and this page photographs as an empty cream rectangle.
+
+   So: no JS, no hiding. Hidden tab, no hiding. Backgrounded mid-scroll,
+   everything is given back (see the page script). */
+.reveal {
+  transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
+}
+.is-ready .reveal {
+  opacity: 0;
+  transform: translateY(20px);
+}
+.is-ready .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+/* Staggered children: the delay is set inline as --i on each child. */
+.is-ready .reveal[style*="--i"] {
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .is-ready .reveal,
+  .is-ready .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- print ---------------------------------------------------------------
+   Someone printing this has scrolled nothing, so without the first block
+   every section below the hero is still at opacity 0 and the PDF is a cover
+   followed by blank pages. The fixed header would otherwise stamp itself
+   across page one. */
+@media print {
+  .reveal,
+  .is-ready .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  /* The other two armed states. The hero headline's resting position under
+     `.words-armed` is a word pushed out of its own clipping box, and the step
+     numerals sit offset and pale until `.is-in` lands — both classes are
+     normally gone within a second or two, but a print dialog opened before
+     that would otherwise commit a headless hero and six ghost numerals to
+     paper. */
+  .hero__title .w i {
+    transform: none !important;
+    animation: none !important;
+  }
+  .step__num,
+  .is-ready .step .step__num {
+    transform: none !important;
+    color: #000 !important;
+  }
+  .site-header,
+  .hero__cue,
+  .marquee,
+  .work__hint {
+    display: none !important;
+  }
+
+  /* The dark bands are dark because of a background COLOUR, and browsers do
+     not print background colours unless the reader turns them on. Left alone
+     that is a cream pull quote on white paper and a cream footer under it —
+     two whole sections that print as nothing at all. */
+  .quote-band,
+  .site-footer,
+  .work__caption,
+  .work-item__type,
+  .btn {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .btn {
+    border-color: #000 !important;
+  }
+  .quote-band__field,
+  .quote-band__glow,
+  .site-footer__field,
+  .grain,
+  .scene__vignette {
+    display: none !important;
+  }
+  .label--light,
+  .site-footer__blurb,
+  .site-footer__coltitle,
+  .site-footer__col li,
+  .site-footer__legal,
+  .site-footer__top {
+    color: #000 !important;
+  }
+  .hero {
+    min-height: auto !important;
+  }
+  .hero__layer,
+  .parallax {
+    transform: none !important;
+    animation: none !important;
+  }
+  /* Captions on the gallery are revealed on hover; on paper there is no
+     hover, so show them. */
+  .work__caption {
+    position: static !important;
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .section {
+    padding-block: 24px;
+    break-inside: avoid;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,273 @@
+---
+import Scene from "./Scene.astro";
+
+interface Props {
+  work: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    hint: string;
+    items: { title: string; place: string; year: string; type: string; drawing: "cabin" | "extension" | "house"; caption: string }[];
+  };
+}
+const { work } = Astro.props;
+---
+
+<section class="section work" id="work">
+  <div class="wrap">
+    <div class="work__head">
+      <div class="reveal">
+        <p class="label eyebrow">{work.eyebrow}</p>
+        <h2 class="title work__title">{work.title}</h2>
+      </div>
+      <div class="reveal work__aside">
+        <p class="body work__intro">{work.intro}</p>
+        <p class="label work__hint">{work.hint}</p>
+      </div>
+    </div>
+
+    <div class="work__grid">
+      {work.items.map((item, i) => (
+        <figure class="work-item reveal" style={`--i:${i % 2}`}>
+          {/*
+            tabindex on the plate so the caption is reachable without a mouse.
+            The caption is in the DOM either way — a screen reader reads it in
+            order — but a sighted keyboard user would otherwise never see the
+            one sentence that says what the building is.
+          */}
+          <div class="work-item__media" tabindex="0">
+            {/* The wrapper, not the Scene itself, carries the gallery's
+                positioning and hover transform: a scoped rule written here
+                cannot reach an element rendered inside another component. */}
+            <div class="work-item__scene"><Scene seed={i + 1} building={item.drawing} /></div>
+            {/* Wiped up on hover. Transform only, never opacity: an opacity-0
+                caption gets force-shown by the preview environment's
+                blank-page guard, and six captions would open at once. */}
+            <div class="work__caption">
+              <p>{item.caption}</p>
+            </div>
+            <span class="work-item__type label">{item.type}</span>
+          </div>
+          <figcaption class="work-item__meta">
+            <h3 class="work-item__name">{item.title}</h3>
+            <p class="work-item__place">{item.place}<span aria-hidden="true"> · </span>{item.year}</p>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .work {
+    background: var(--cream);
+  }
+  .work__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(24px, 5vw, 80px);
+    align-items: end;
+  }
+  .work__title {
+    margin-top: 18px;
+    max-width: 12ch;
+  }
+  .work__aside {
+    padding-bottom: 6px;
+  }
+  .work__hint {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .work__hint::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--clay);
+  }
+
+  .work__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(14px, 1.8vw, 26px);
+    margin-top: clamp(40px, 5vw, 72px);
+  }
+  /* An uneven grid, so it reads as a body of work rather than a product
+     listing. The pattern repeats every four. */
+  .work-item:nth-child(6n + 1) {
+    grid-column: span 7;
+  }
+  .work-item:nth-child(6n + 2) {
+    grid-column: span 5;
+  }
+  .work-item:nth-child(6n + 3) {
+    grid-column: span 5;
+  }
+  .work-item:nth-child(6n + 4) {
+    grid-column: span 7;
+  }
+  .work-item:nth-child(6n + 5),
+  .work-item:nth-child(6n + 6) {
+    grid-column: span 6;
+  }
+
+  /* The plate takes its height from the grid row rather than from an aspect
+     ratio. Two tiles sharing a row are different widths, so a ratio would
+     give them different heights and leave the two captions on different
+     lines — the one thing that makes a gallery look unresolved. A minimum
+     height per row sets the rhythm; flex-grow makes both tiles in the row
+     end at exactly the same place. */
+  .work-item {
+    display: flex;
+    flex-direction: column;
+  }
+  .work-item__media {
+    position: relative;
+    display: block;
+    flex: 1 1 auto;
+    min-height: clamp(230px, 28vw, 420px);
+    overflow: hidden;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    background: var(--sand);
+  }
+  .work-item:nth-child(6n + 3) .work-item__media,
+  .work-item:nth-child(6n + 4) .work-item__media {
+    min-height: clamp(250px, 34vw, 500px);
+  }
+  .work-item:nth-child(6n + 5) .work-item__media,
+  .work-item:nth-child(6n + 6) .work-item__media {
+    min-height: clamp(240px, 31vw, 460px);
+  }
+
+  .work-item__scene {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.9s var(--ease);
+  }
+  .work-item__media:hover .work-item__scene,
+  .work-item__media:focus-visible .work-item__scene {
+    transform: scale(1.06);
+  }
+
+  .work-item__type {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--panel) 86%, transparent);
+    color: var(--ink);
+    backdrop-filter: blur(3px);
+    transition: transform 0.5s var(--ease);
+  }
+  .work-item__media:hover .work-item__type,
+  .work-item__media:focus-visible .work-item__type {
+    transform: translateY(-6px) translateX(-2px);
+  }
+
+  .work__caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: clamp(16px, 2vw, 24px);
+    background: color-mix(in srgb, var(--bark) 92%, transparent);
+    color: var(--on-dark);
+    transform: translateY(101%);
+    transition: transform 0.55s var(--ease);
+  }
+  .work__caption p {
+    font-size: var(--t-small);
+    line-height: 1.55;
+    max-width: 46ch;
+    transform: translateY(14px);
+    transition: transform 0.6s var(--ease) 0.06s;
+  }
+  .work-item__media:hover .work__caption,
+  .work-item__media:focus-visible .work__caption {
+    transform: none;
+  }
+  .work-item__media:hover .work__caption p,
+  .work-item__media:focus-visible .work__caption p {
+    transform: none;
+  }
+
+  .work-item__meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-top: 14px;
+  }
+  .work-item__name {
+    font-size: clamp(20px, 1.7vw, 25px);
+    letter-spacing: -0.018em;
+  }
+  .work-item__place {
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 900px) {
+    .work__head {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    .work-item:nth-child(n) {
+      grid-column: span 6;
+    }
+    /* Stacked, so a long place name wrapping does not make one caption two
+       lines tall and its neighbour one. */
+    .work-item__meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+  }
+  @media (max-width: 620px) {
+    .work-item:nth-child(n) {
+      grid-column: span 12;
+    }
+    .work-item:nth-child(n) .work-item__media {
+      min-height: clamp(210px, 58vw, 300px);
+    }
+  }
+
+  /* No pointer, no hover: the caption is the point of the picture, so it just
+     sits open under the plate. */
+  @media (hover: none) {
+    .work__hint {
+      display: none;
+    }
+    .work__caption {
+      position: static;
+      transform: none;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 12px 0 0;
+    }
+    .work__caption p {
+      transform: none;
+    }
+    .work-item__media,
+    .work-item:nth-child(n) .work-item__media {
+      flex: none;
+      min-height: 0;
+      overflow: visible;
+      border: 0;
+      background: transparent;
+    }
+    .work-item__scene {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: 4px;
+      border: 1px solid var(--rule);
+      overflow: hidden;
+    }
+  }
+</style>

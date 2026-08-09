@@ -1,0 +1,450 @@
+---
+/*
+  Hero — the big serif promise over a drawn valley.
+
+  The landscape is six independent layers stacked in one box. Each carries a
+  `data-depth`; the page script translates them by scrollY × depth as you
+  scroll, so the far hills lag and the near field runs ahead. On top of that
+  every layer has its own slow horizontal drift, which means the picture is
+  alive before anyone has touched the scroll wheel — and stays alive on a
+  screen too short to scroll at all.
+
+  Both effects are transforms on decorative wrappers. With JavaScript off, or
+  under prefers-reduced-motion, the composition simply sits still, which is
+  what it was drawn to look like.
+*/
+import { ridgePath, treeRow, treePath } from "../lib/terrain";
+
+interface Props {
+  hero: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    primaryCta: { label: string; href: string };
+    secondaryCta: { label: string; href: string };
+    scrollCue: string;
+    sceneCaption: string;
+    facts: string[];
+  };
+}
+const { hero } = Astro.props;
+
+const W = 1600;
+const H = 900;
+
+const far = ridgePath({ width: W, height: H, baseY: 470, amp: 74, phase: 0.4, freq: 1.3, steps: 16 });
+const mid = ridgePath({ width: W, height: H, baseY: 566, amp: 58, phase: 2.1, freq: 1.9, steps: 16 });
+const near = ridgePath({ width: W, height: H, baseY: 694, amp: 34, phase: 3.3, freq: 1.05, steps: 14 });
+const fore = ridgePath({ width: W, height: H, baseY: 806, amp: 22, phase: 5.0, freq: 0.9, steps: 12 });
+
+const ridgeTrees = treeRow({ seed: 4, count: 30, from: -30, to: 1630, baseY: 572, slope: -34, height: 76 });
+const copseTrees = treeRow({ seed: 9, count: 6, from: 96, to: 380, baseY: 706, height: 132, vary: 0.55 });
+const posts = Array.from({ length: 16 }, (_, i) => ({ x: 40 + i * 104, h: 46 + ((i * 37) % 17) }));
+
+// Split on whitespace so each word can rise on its own. The copy stays a
+// single sentence in the JSON — this is presentation, not content.
+const words = hero.title.split(/\s+/);
+---
+
+<section class="hero" id="top">
+  <div class="hero__scene" aria-hidden="true">
+    <div class="hero__layer hero__layer--sky" data-depth="0.04">
+      <div class="hero__drift" style="--drift:34px;--dur:38s">
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+          <circle class="h-sun" cx="1148" cy="252" r="104" />
+          <circle class="h-halo" cx="1148" cy="252" r="188" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="hero__layer" data-depth="0.11">
+      <div class="hero__drift" style="--drift:26px;--dur:31s">
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+          <path class="h-far" d={far} />
+        </svg>
+      </div>
+    </div>
+
+    <div class="hero__layer" data-depth="0.17">
+      <div class="hero__drift" style="--drift:-20px;--dur:26s">
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+          <path class="h-mid" d={mid} />
+          <g class="h-ridge-trees">{ridgeTrees.map((t) => <path d={treePath(t)} />)}</g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="hero__layer" data-depth="0.27">
+      <div class="hero__drift" style="--drift:18px;--dur:22s">
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+          <path class="h-near" d={near} />
+          {/* The building: the same hut that appears on the cabins card,
+              drawn at the scale of the valley it sits in. */}
+          <g class="h-build" transform="translate(1108 690) scale(1.9)">
+            <path class="h-wall" d="M-46 0v-40l46-30 46 30V0Z" />
+            <path class="h-roof" d="M-54-38 0-73l54 35" />
+            <rect class="h-glass" x="-32" y="-32" width="30" height="22" />
+            <rect class="h-glass" x="8" y="-32" width="16" height="32" />
+            <path class="h-roof" d="M26-60v-24h9v32" />
+            <path class="h-thin" d="M-46 0v14M46 0v14M-58 14h116" />
+          </g>
+          <g class="h-copse">{copseTrees.map((t) => <path d={treePath(t)} />)}</g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="hero__layer" data-depth="-0.1">
+      <div class="hero__drift" style="--drift:-30px;--dur:19s">
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+          <path class="h-fore" d={fore} />
+          <g class="h-posts">
+            {posts.map((p) => <path d={`M ${p.x} 872 L ${p.x} ${872 - p.h}`} />)}
+            <path d="M0 838 H1600" />
+            <path d="M0 858 H1600" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <span class="hero__haze"></span>
+    <span class="grain"></span>
+  </div>
+
+  <div class="wrap hero__content">
+    <p class="label eyebrow hero__eyebrow">{hero.eyebrow}</p>
+
+    <h1 class="hero-title hero__title">
+      {words.map((word, i) => (
+        <>
+          <span class="w"><i style={`--i:${i}`}>{word}</i></span>{" "}
+        </>
+      ))}
+    </h1>
+
+    <p class="lead hero__lead">{hero.lead}</p>
+
+    <div class="hero__actions">
+      <a class="btn" href={hero.primaryCta.href}>{hero.primaryCta.label}</a>
+      <a class="btn btn--ghost" href={hero.secondaryCta.href}>{hero.secondaryCta.label}</a>
+    </div>
+
+    <ul class="hero__facts">
+      {hero.facts.map((fact) => (
+        <li class="label">{fact}</li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="wrap hero__foot">
+    <a class="hero__cue label" href="#build">
+      {hero.scrollCue}
+      <svg viewBox="0 0 10 22" aria-hidden="true" focusable="false">
+        <path d="M5 1v19m0 0 3.6-4M5 20l-3.6-4" />
+      </svg>
+    </a>
+    <p class="hero__caption label">{hero.sceneCaption}</p>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: min(940px, calc(100svh - var(--header-h)));
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-block: clamp(36px, 6vw, 84px) 26px;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      radial-gradient(120% 78% at 76% 6%, #fdf4e0 0%, transparent 60%),
+      linear-gradient(180deg, var(--cream) 0%, #f7f1de 46%, #f0ead2 100%);
+  }
+
+  .hero__scene {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .hero__layer {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+  .hero__layer svg {
+    width: 100%;
+    height: 100%;
+  }
+  /* The drift is a separate wrapper from the parallax transform, so the two
+     never fight over the same property. */
+  .hero__drift {
+    height: 100%;
+    animation: drift var(--dur, 28s) ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(var(--drift, 20px), 0, 0);
+    }
+  }
+
+  .h-sun {
+    fill: #f6dfae;
+    opacity: 0.85;
+  }
+  .h-halo {
+    fill: #f7e6c4;
+    opacity: 0.4;
+  }
+  .h-far {
+    fill: #d5d8bb;
+    opacity: 0.62;
+  }
+  .h-mid {
+    fill: #b3c096;
+    opacity: 0.86;
+  }
+  .h-ridge-trees path {
+    fill: #a2b184;
+  }
+  .h-near {
+    fill: #86a05a;
+  }
+  .h-copse path {
+    fill: #64803f;
+  }
+  .h-fore {
+    fill: #6d8a45;
+  }
+  .h-posts path {
+    stroke: #4c5f30;
+    stroke-width: 3;
+    opacity: 0.45;
+    fill: none;
+  }
+
+  .h-wall {
+    fill: #fbf5e6;
+    stroke: #4e372f;
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+  }
+  .h-roof {
+    fill: none;
+    stroke: #4e372f;
+    stroke-width: 4.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .h-glass {
+    fill: #3f5a20;
+    opacity: 0.85;
+  }
+  .h-thin {
+    fill: none;
+    stroke: #4e372f;
+    stroke-width: 2;
+    opacity: 0.5;
+  }
+
+  /* A wash of the page colour over the top third. It is what lets a 88px
+     serif sit on a landscape and still measure over 7:1 — the type never
+     touches the dark green. */
+  /* Two scrims, not one.
+     The vertical fade alone left the lede and the fact list sitting on the
+     green ridge — brown-on-cream where the hill dips and brown-on-green where
+     it rises, so the same sentence changed contrast halfway across. The
+     horizontal pass keeps a cream base under the copy column at every viewport
+     width, which is where the type actually lives; the vertical pass still
+     softens the sky into the page.
+
+     The horizontal stops are set by measurement, not by eye. Composited over
+     the worst case the drawing can produce under the copy — the mid ridge at
+     0.86 over the far ridge at 0.62 — the earlier 92%/34% → 55%/52% ramp left
+     the fact list at 4.18:1, i.e. a failing 12px label. Holding 94% out to
+     40% of the width keeps every measured point in the copy column above
+     5.6:1, and the building itself sits at 69% of the width so nothing worth
+     looking at is washed out. */
+  .hero__haze {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        90deg,
+        var(--cream) 0%,
+        color-mix(in srgb, var(--cream) 94%, transparent) 40%,
+        color-mix(in srgb, var(--cream) 60%, transparent) 58%,
+        transparent 74%
+      ),
+      linear-gradient(180deg, var(--cream) 0%, color-mix(in srgb, var(--cream) 82%, transparent) 34%, transparent 62%);
+  }
+
+  .hero__content {
+    position: relative;
+    max-width: min(var(--maxw), 100%);
+  }
+  .hero__eyebrow {
+    max-width: 44ch;
+  }
+  .hero__title {
+    margin-top: clamp(18px, 2.4vw, 30px);
+    max-width: 15ch;
+    color: var(--ink);
+  }
+  .hero__title .w {
+    display: inline-block;
+    overflow: hidden;
+    padding-bottom: 0.09em;
+    margin-bottom: -0.09em;
+    vertical-align: bottom;
+  }
+  .hero__title .w i {
+    display: inline-block;
+    font-style: normal;
+  }
+  /* The headline wipes up a word at a time from behind its own baseline.
+     
+     This is armed by `.words-armed`, a class of its own rather than the
+     shared `.is-ready` — and the page script TAKES IT OFF again once the
+     wipe has had time to finish. That matters: the resting state under this
+     class is a word pushed fully out of a clipping box, i.e. an invisible
+     headline, and a screenshotter that photographs the page in its first
+     second would otherwise capture a hero with no words in it. Because the
+     animation fills forwards to exactly the natural position, dropping the
+     class changes nothing on screen. */
+  :global(.words-armed) .hero__title .w i {
+    transform: translateY(110%);
+    animation: word-rise 0.85s var(--ease) forwards;
+    animation-delay: calc(var(--i) * 52ms + 90ms);
+  }
+  @keyframes word-rise {
+    to {
+      transform: none;
+    }
+  }
+
+  .hero__lead {
+    margin-top: clamp(18px, 2vw, 28px);
+    max-width: 44ch;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: clamp(24px, 3vw, 36px);
+  }
+  /* Capped so the row wraps inside the haze's cream zone rather than running
+     out across the hills — a 12px label is the least forgiving type on the
+     page and it is the only thing out here that is full-width by default. */
+  .hero__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+    margin-top: clamp(28px, 3.4vw, 44px);
+    max-width: min(100%, 620px);
+  }
+  .hero__facts li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .hero__facts li::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--forest);
+  }
+
+  .hero__foot {
+    position: relative;
+    margin-top: auto;
+    padding-top: clamp(48px, 9vw, 120px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .hero__cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: var(--ink-2);
+  }
+  .hero__cue svg {
+    width: 9px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: nudge 2.6s ease-in-out infinite;
+  }
+  @keyframes nudge {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(4px);
+    }
+  }
+  .hero__caption {
+    text-align: right;
+    max-width: 30ch;
+    /* The caption sits over the near field, which is dark green. Ink brown
+       would measure 1.6:1 there, so it gets the panel colour and a soft
+       plate behind it. */
+    color: var(--ink);
+    background: color-mix(in srgb, var(--panel) 78%, transparent);
+    padding: 7px 13px;
+    border-radius: 999px;
+    backdrop-filter: blur(3px);
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      min-height: 0;
+      padding-bottom: clamp(200px, 44vw, 300px);
+    }
+    .hero__title {
+      max-width: 13ch;
+    }
+    .hero__foot {
+      padding-top: clamp(40px, 16vw, 90px);
+    }
+    .hero__caption {
+      display: none;
+    }
+  }
+
+  /* The global reduce block clamps every animation to 0.001ms, which lands
+     each of these on its END frame — for the drift that is the layer shifted
+     by its full --drift, i.e. the composition sitting slightly off from the
+     way it was drawn. Turning them off outright is what "still" was supposed
+     to mean. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero__drift,
+    .hero__cue svg {
+      animation: none !important;
+      transform: none !important;
+    }
+  }
+
+  /* A phone held sideways is wide but only ~390px tall: the landscape and the
+     headline end up on top of each other. Short viewports get the compact
+     treatment regardless of width. */
+  @media (max-height: 620px) and (min-width: 901px) {
+    .hero {
+      min-height: 0;
+      padding-bottom: 180px;
+    }
+    .hero__foot {
+      padding-top: 44px;
+    }
+  }
+</style>

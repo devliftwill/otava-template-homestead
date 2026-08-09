@@ -1,0 +1,127 @@
+---
+/*
+  Marquee — a slow band of materials running under the hero.
+
+  The list is rendered twice and the track is translated by exactly -50%, so
+  the loop is seamless: at the end of the animation the second copy sits
+  precisely where the first started. The duplicate is aria-hidden, otherwise
+  a screen reader reads every material twice.
+*/
+interface Props {
+  marquee: { label: string; items: string[] };
+}
+const { marquee } = Astro.props;
+---
+
+<div class="marquee" data-marquee>
+  <p class="marquee__label label label--light">{marquee.label}</p>
+  <div class="marquee__viewport">
+    <div class="marquee__track">
+      {[0, 1].map((copy) => (
+        <ul class="marquee__group" aria-hidden={copy === 1 ? "true" : undefined}>
+          {marquee.items.map((item) => (
+            <li>
+              <svg class="marquee__glyph" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+                <path d="M1 8 7 3l6 5" />
+                <path d="M2.6 7.3V12h8.8V7.3" />
+              </svg>
+              {item}
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .marquee {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 3vw, 44px);
+    background: var(--forest-deep);
+    color: var(--on-dark);
+    padding-block: 15px;
+    padding-inline: var(--gutter) 0;
+    overflow: hidden;
+  }
+  .marquee__label {
+    flex: none;
+    padding-right: clamp(16px, 3vw, 44px);
+    border-right: 1px solid color-mix(in srgb, var(--on-dark) 24%, transparent);
+  }
+  .marquee__viewport {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    /* Fades the strip out at both ends instead of chopping it — the mask is
+       what makes it read as a band of movement rather than a clipped list. */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 92%, transparent);
+  }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    animation: slide 46s linear infinite;
+  }
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
+  @keyframes slide {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  .marquee__group {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+  .marquee__group li {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding-inline-end: clamp(28px, 4vw, 54px);
+    font-family: var(--display);
+    font-size: clamp(17px, 1.5vw, 21px);
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .marquee__glyph {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    fill: none;
+    stroke: var(--on-dark-2);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.85;
+  }
+
+  @media (max-width: 640px) {
+    .marquee__label {
+      display: none;
+    }
+    .marquee {
+      padding-inline: 0;
+    }
+  }
+
+  /* Standing still, a duplicated list is just a list said twice. Hide the
+     copy and let the strip scroll by hand instead. */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__track {
+      animation: none;
+      width: auto;
+    }
+    .marquee__group[aria-hidden="true"] {
+      display: none;
+    }
+    .marquee__viewport {
+      overflow-x: auto;
+    }
+  }
+</style>

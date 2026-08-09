@@ -1,0 +1,19 @@
+# Build output and dependencies.
+#
+# This file is load-bearing, not housekeeping. Otava's chat agent edits this
+# repo inside a runner workspace where the install has already run, and it
+# commits with `git add -A`. Without these rules a customer's first edit sweeps
+# node_modules into their site's history.
+node_modules/
+dist/
+build/
+.astro/
+.output/
+.cache/
+
+# Local env and editor noise.
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log

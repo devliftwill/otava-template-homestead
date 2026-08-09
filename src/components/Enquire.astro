@@ -1,0 +1,292 @@
+---
+interface Props {
+  enquire: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    fields: Record<string, { label: string; placeholder?: string }>;
+    typeOptions: string[];
+    budgetOptions: string[];
+    button: string;
+    consent: string;
+    asideTitle: string;
+    asideSteps: string[];
+    callNote: string;
+  };
+  email: string;
+  phone: string;
+  phoneHref: string;
+}
+const { enquire, email, phone, phoneHref } = Astro.props;
+const { fields } = enquire;
+---
+
+<section class="section enquire" id="enquire">
+  <div class="wrap enquire__inner">
+    <div class="enquire__intro">
+      <p class="label eyebrow reveal">{enquire.eyebrow}</p>
+      <h2 class="title enquire__title reveal">{enquire.title}</h2>
+      <p class="body enquire__body reveal">{enquire.body}</p>
+
+      <div class="next reveal">
+        <h3 class="next__title label">{enquire.asideTitle}</h3>
+        <ol class="next__list">
+          {enquire.asideSteps.map((step, i) => (
+            <li>
+              <span class="next__num" aria-hidden="true">{i + 1}</span>
+              {step}
+            </li>
+          ))}
+        </ol>
+        <p class="small next__call">
+          {enquire.callNote} <a class="link next__phone" href={phoneHref}>{phone}</a>
+        </p>
+      </div>
+    </div>
+
+    {/*
+      A mailto form: it works the minute the site is published, with no service
+      to sign up for and no key to paste. Swap `action` for a real endpoint
+      (Formspree, Basin, your own handler) when you want the enquiries in a
+      database — that is one attribute, and until then this is honest rather
+      than a form that quietly swallows people's plans.
+    */}
+    <form class="enquire__form reveal" action={`mailto:${email}`} method="post" enctype="text/plain">
+      <div class="field">
+        {/* Each label wraps only its own control. Wrapping the row would put
+            the submit button inside a label, which makes clicking Submit also
+            focus the field as the form navigates away. */}
+        <label for="f-name">{fields.name.label}</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required placeholder={fields.name.placeholder} />
+      </div>
+
+      <div class="field">
+        <label for="f-email">{fields.email.label}</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required placeholder={fields.email.placeholder} />
+      </div>
+
+      <div class="field field--wide">
+        <label for="f-place">{fields.place.label}</label>
+        <input id="f-place" name="site" type="text" placeholder={fields.place.placeholder} />
+      </div>
+
+      <div class="field">
+        <label for="f-type">{fields.type.label}</label>
+        <div class="select">
+          <select id="f-type" name="project">
+            {enquire.typeOptions.map((option) => (
+              <option value={option}>{option}</option>
+            ))}
+          </select>
+          <svg viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1 1.5 6 6.5l5-5" /></svg>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-budget">{fields.budget.label}</label>
+        <div class="select">
+          <select id="f-budget" name="budget">
+            {enquire.budgetOptions.map((option) => (
+              <option value={option}>{option}</option>
+            ))}
+          </select>
+          <svg viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1 1.5 6 6.5l5-5" /></svg>
+        </div>
+      </div>
+
+      <div class="field field--wide">
+        <label for="f-message">{fields.message.label}</label>
+        <textarea id="f-message" name="message" rows="5" placeholder={fields.message.placeholder} aria-describedby="enquire-consent"></textarea>
+      </div>
+
+      <div class="enquire__submit">
+        <button class="btn" type="submit">{enquire.button}</button>
+        {/* Referenced by the textarea above, so it is read out while the field
+            has focus rather than sitting where only a sighted reader scanning
+            downward would find it. */}
+        <p class="small enquire__consent" id="enquire-consent">{enquire.consent}</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .enquire {
+    background: var(--panel);
+    border-top: 1px solid var(--rule);
+  }
+  .enquire__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(36px, 6vw, 96px);
+    align-items: start;
+  }
+  .enquire__title {
+    margin-top: 18px;
+    max-width: 12ch;
+  }
+  .enquire__body {
+    margin-top: 22px;
+    max-width: 42ch;
+  }
+
+  .next {
+    margin-top: clamp(32px, 4vw, 48px);
+    padding: clamp(20px, 2.4vw, 30px);
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+  .next__title {
+    color: var(--forest);
+  }
+  .next__list {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .next__list li {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 12px;
+    align-items: start;
+    font-size: var(--t-small);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .next__num {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--forest);
+    color: var(--forest);
+    font-family: var(--display);
+    font-size: 13px;
+    line-height: 1;
+  }
+  .next__call {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+  }
+  .next__phone {
+    color: var(--ink);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .enquire__form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 24px);
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .field--wide,
+  .enquire__submit {
+    grid-column: 1 / -1;
+  }
+  .field label {
+    font-family: var(--sans);
+    font-size: var(--t-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+  }
+
+  .field input,
+  .field textarea,
+  .select select {
+    width: 100%;
+    /* 16px exactly: anything smaller and iOS Safari zooms the page when the
+       field takes focus, and the layout never comes back. */
+    font-size: 16px;
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 13px 15px;
+    transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease);
+  }
+  .field textarea {
+    resize: vertical;
+    min-height: 130px;
+    line-height: 1.55;
+  }
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+  .field input:hover,
+  .field textarea:hover,
+  .select select:hover {
+    border-color: color-mix(in srgb, var(--forest) 40%, var(--rule));
+  }
+  .field input:focus,
+  .field textarea:focus,
+  .select select:focus {
+    outline: none;
+    border-color: var(--forest);
+    background: var(--panel);
+  }
+  .field input:focus-visible,
+  .field textarea:focus-visible,
+  .select select:focus-visible {
+    outline: 2px solid var(--forest);
+    outline-offset: 2px;
+  }
+
+  .select {
+    position: relative;
+  }
+  .select select {
+    appearance: none;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+  .select svg {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    width: 12px;
+    transform: translateY(-50%);
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .enquire__submit {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 3vw, 32px);
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .enquire__consent {
+    flex: 1 1 280px;
+    max-width: 46ch;
+  }
+
+  @media (max-width: 980px) {
+    .enquire__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .enquire__form {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

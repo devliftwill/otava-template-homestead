@@ -1,0 +1,208 @@
+---
+interface Props {
+  standards: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    steps: { name: string; body: string; meta: string }[];
+    figures: { value: number; suffix: string; label: string }[];
+  };
+}
+const { standards } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+
+<section class="section standards" id="standards">
+  <div class="wrap standards__inner">
+    {/* The heading stays put while the six steps run past it — a sticky
+        column is the cheapest way to make a long list feel like one idea. */}
+    <div class="standards__head">
+      <p class="label eyebrow reveal">{standards.eyebrow}</p>
+      <h2 class="title standards__title reveal">{standards.title}</h2>
+      <p class="body standards__intro reveal">{standards.intro}</p>
+    </div>
+
+    <ol class="steps">
+      {standards.steps.map((step, i) => (
+        <li class="step reveal" style={`--i:${i % 3}`}>
+          <div class="step__marker" aria-hidden="true">
+            <span class="step__num">{pad(i + 1)}</span>
+          </div>
+          <div class="step__text">
+            <h3 class="step__name">{step.name}</h3>
+            <p class="body step__body">{step.body}</p>
+            <p class="label step__meta">{step.meta}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="wrap">
+    <div class="figures">
+      {standards.figures.map((figure, i) => (
+        <figure class="figure reveal" style={`--i:${i}`} data-count={figure.value}>
+          <p class="figure__value">
+            <span data-count-value>{figure.value}</span><span class="figure__suffix">{figure.suffix}</span>
+          </p>
+          {/* A sentence describing a number is not a heading — it is the
+              caption of the figure it belongs to. */}
+          <figcaption class="figure__label">{figure.label}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .standards {
+    background: var(--panel);
+    border-block: 1px solid var(--rule);
+  }
+  .standards__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: clamp(32px, 6vw, 96px);
+    align-items: start;
+  }
+  .standards__head {
+    position: sticky;
+    top: calc(var(--header-h) + 40px);
+  }
+  .standards__title {
+    margin-top: 18px;
+    max-width: 12ch;
+  }
+  .standards__intro {
+    margin-top: 22px;
+    max-width: 40ch;
+  }
+
+  .steps {
+    display: grid;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: clamp(64px, 7vw, 104px) minmax(0, 1fr);
+    gap: clamp(14px, 2.4vw, 34px);
+    padding-block: clamp(24px, 3vw, 36px);
+    border-top: 1px solid var(--rule);
+  }
+  .step:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .step:last-child {
+    padding-bottom: 0;
+  }
+
+  .step__marker {
+    position: relative;
+  }
+  .step__num {
+    display: block;
+    font-family: var(--display);
+    font-size: clamp(38px, 4.4vw, 58px);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: var(--forest);
+    transition: transform 0.9s var(--ease), color 0.6s var(--ease);
+  }
+  /* The numerals arrive a beat after the text they belong to. Transform only:
+     nothing here can leave a step invisible if the class never lands. */
+  :global(.is-ready) .step .step__num {
+    transform: translateY(14px) scale(0.9);
+    transform-origin: 0 50%;
+    color: var(--ink-3);
+  }
+  :global(.is-ready) .step.is-in .step__num {
+    transform: none;
+    color: var(--forest);
+  }
+  /* A hairline dropping from each numeral to the next, so the six read as one
+     sequence rather than six cards. */
+  .step__marker::after {
+    content: "";
+    position: absolute;
+    left: 0.32em;
+    top: calc(clamp(38px, 4.4vw, 58px) * 0.9 + 14px);
+    bottom: calc(clamp(24px, 3vw, 36px) * -1 - 8px);
+    width: 1px;
+    background: linear-gradient(180deg, var(--rule), transparent);
+  }
+  .step:last-child .step__marker::after {
+    display: none;
+  }
+
+  .step__name {
+    font-size: clamp(22px, 2vw, 28px);
+    letter-spacing: -0.018em;
+  }
+  .step__body {
+    margin-top: 12px;
+    font-size: 16px;
+  }
+  .step__meta {
+    margin-top: 14px;
+    color: var(--clay-ink);
+  }
+
+  /* ---- figures ---- */
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(18px, 3vw, 44px);
+    margin-top: clamp(56px, 7vw, 104px);
+    padding-top: clamp(32px, 4vw, 52px);
+    border-top: 1px solid var(--rule);
+  }
+  .figure__value {
+    font-family: var(--display);
+    font-size: clamp(46px, 6vw, 84px);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    color: var(--forest);
+    font-variant-numeric: tabular-nums;
+  }
+  .figure__suffix {
+    font-size: 0.5em;
+    letter-spacing: -0.01em;
+  }
+  .figure__label {
+    margin-top: 14px;
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 30ch;
+  }
+
+  @media (max-width: 960px) {
+    .standards__inner {
+      grid-template-columns: 1fr;
+    }
+    .standards__head {
+      position: static;
+    }
+    .steps {
+      margin-top: 8px;
+    }
+    .figures {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .figure__label {
+      max-width: 34ch;
+    }
+  }
+  @media (max-width: 520px) {
+    .step {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .step__marker::after {
+      display: none;
+    }
+  }
+</style>
